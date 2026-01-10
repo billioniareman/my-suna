@@ -5,7 +5,7 @@ from core.services.llm import make_llm_api_call
 from core.utils.logger import logger
 from core.utils.project_helpers import PROJECT_CATEGORIES
 
-MODEL_NAME = "groq/compound"
+MODEL_NAME = "groq/llama-3.1-8b-instant"
 
 
 async def categorize_from_messages(messages: List[dict]) -> List[str]:

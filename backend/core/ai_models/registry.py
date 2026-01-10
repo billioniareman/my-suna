@@ -155,7 +155,7 @@ class ModelRegistry:
             # Use Groq for free tier - fast inference, no rate limits
             test_litellm_id = "groq/llama-3.1-8b-instant"  # Free tier, fast inference
             # Alternative options:
-            # test_litellm_id = "groq/llama-3.1-70b-versatile"  # More capable, still free
+            test_litellm_id = "groq/llama-3.1-8b-instant"  # More capable, still free
             # test_litellm_id = "groq/mixtral-8x7b-32768"  # Good balance
             # test_litellm_id = "openai/gpt-5-mini-2025-08-07"  # OpenAI (has rate limits)
             # test_litellm_id = "minimax/MiniMax-M2.1"  # 204,800 context $0.30/M input $1.20/M output

@@ -27,7 +27,7 @@ async def generate_and_update_thread_name(thread_id: str, prompt: str):
         client = await db_conn.client
 
         # Use same model and approach as project name generation
-        model_name = "groq/compound"
+        model_name = "groq/llama-3.1-8b-instant"
         
         system_prompt = """You are a helpful assistant that generates extremely concise titles (2-4 words maximum) for chat threads based on the user's message.
 

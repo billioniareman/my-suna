@@ -113,9 +113,9 @@ def setup_provider_router(openai_compatible_api_key: str = None, openai_compatib
             },
         },
         {
-            "model_name": "groq/compound",
+            "model_name": "groq/llama-3.1-8b-instant",
             "litellm_params": {
-                "model": "groq/compound",
+                "model": "groq/llama-3.1-8b-instant",
                 "api_key": getattr(config, 'GROQ_API_KEY', None) or os.environ.get("GROQ_API_KEY"),
             },
         },
@@ -318,6 +318,7 @@ async def make_llm_api_call(
     if stop is not None: override_params["stop"] = stop
     if headers is not None: override_params["headers"] = headers
     if extra_headers is not None: override_params["extra_headers"] = extra_headers
+    if max_tokens is not None: override_params["max_tokens"] = max_tokens
     
     params = model_manager.get_litellm_params(resolved_model_name, **override_params)
     
@@ -331,6 +332,19 @@ async def make_llm_api_call(
             params["extra_body"] = {}
         params["extra_body"]["app"] = "Kortix.com"
         logger.debug(f"Added OpenRouter app parameter: Kortix.com for model {actual_litellm_model_id}")
+        
+        # Set a safe default max_tokens for OpenRouter models to avoid credit limit issues
+        # OpenRouter free accounts have limited credits, so we cap at 16,000 tokens
+        # This prevents 402 Payment Required errors when max_tokens is None or too high
+        current_max_tokens = params.get("max_tokens")
+        if current_max_tokens is None:
+            max_tokens = 16_000
+            params["max_tokens"] = max_tokens
+            logger.debug(f"Set default max_tokens for OpenRouter model: {max_tokens}")
+        elif current_max_tokens > 20_000:
+            # Cap max_tokens for OpenRouter models to avoid credit issues
+            logger.warning(f"Capping max_tokens from {current_max_tokens} to 20,000 for OpenRouter model to avoid credit limits")
+            params["max_tokens"] = 20_000
     
     # Add tools if provided
     if tools:
